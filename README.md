@@ -1,16 +1,58 @@
-## Hi there 👋
+# Hi, I'm Amir Mahdi Jabarpour
 
-<!--
-**AMIRMAHDIJABARPOUR/AMIRMAHDIJABARPOUR** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Junior Python/Django Backend Developer focused on building REST APIs, authentication systems, and backend applications with Django and Django REST Framework.
 
-Here are some ideas to get you started:
+## Tech Stack
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+- Python
+- Django
+- Django REST Framework
+- REST API
+- JWT Authentication
+- Django Templates
+- SQLite
+- PostgreSQL
+- Git & GitHub
+- Postman
+- Swagger / OpenAPI
+
+## Featured Projects
+
+### Task Manager API
+
+A role-based task management REST API built with Django REST Framework.
+
+Key features:
+
+- JWT authentication
+- Admin, Worker, and Reader roles
+- Task assignment and review workflow
+- Filtering, search, ordering, and pagination
+- Swagger/ReDoc API documentation
+- Postman Collection for endpoint testing
+
+Repository: [Taskmanager](https://github.com/AMIRMAHDIJABARPOUR/Taskmanager)
+
+---
+
+### Django Weblog
+
+A Django-based weblog application with content management, authentication, search, comments, RSS feed, sitemap, and separate development/production settings.
+
+Key features:
+
+- Blog posts, categories, and tags
+- Comment submission with admin approval
+- Search and pagination
+- RSS feed and sitemap
+- Static and media file handling
+- SQLite for development and PostgreSQL configuration for production
+
+Repository: [Django_Weblog](https://github.com/AMIRMAHDIJABARPOUR/Django_Weblog)
+
+## Currently Improving
+
+- Writing cleaner Django code
+- Building portfolio-ready backend projects
+- Improving API documentation and testing
+- Learning production deployment practices
