@@ -1,4 +1,4 @@
-# Hi, I'm Amir Mahdi Jabarpour
+# Hi, I'm Amir Mahdi Jabbarpour
 
 Junior Python/Django Backend Developer focused on building REST APIs, authentication systems, and backend applications with Django and Django REST Framework.
 
