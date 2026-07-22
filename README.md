@@ -14,7 +14,8 @@ Junior Python/Django Backend Developer focused on building REST APIs, authentica
 - PostgreSQL
 - Git & GitHub
 - Postman
-- Swagger / OpenAPI
+- Basic Text Processing
+- Inverted Index
 
 ## Featured Projects
 
