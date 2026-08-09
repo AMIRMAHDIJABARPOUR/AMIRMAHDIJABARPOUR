@@ -32,8 +32,8 @@ Key features:
 - Swagger/ReDoc API documentation
 - Postman Collection for endpoint testing
 
-Repository: [Taskmanager](https://github.com/AMIRMAHDIJABARPOUR/Taskmanager)
-Live API : [Taskmanager]([https://github.com/AMIRMAHDIJABARPOUR/Taskmanager](https://taskmanager-bdnp.onrender.com/api/docs/swagger/))
+**Repository:** [Taskmanager](https://github.com/AMIRMAHDIJABARPOUR/Taskmanager)  
+**Live API:** [Swagger UI](https://taskmanager-bdnp.onrender.com/api/docs/swagger/)
 ---
 
 ### Django Weblog
