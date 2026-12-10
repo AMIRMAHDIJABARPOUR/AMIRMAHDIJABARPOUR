@@ -2,17 +2,19 @@
 
 **Python Software Engineer · Backend Development & Data Engineering**
 
-I build Python backends that manage multi-step workflows and turn data into results people can use. My projects include a deployed task management API and a Persian document analysis platform that makes information from unstructured files searchable, queryable, and traceable to its source.
+I build Python backends that manage workflows and make data useful. My work includes a deployed task management API and a Persian document analysis platform that turns unstructured files into searchable records with evidence from the original documents.
 
 ## About Me
 
-I’m a Python developer interested in the decisions that connect backend engineering with data engineering. I enjoy working out how an API should represent a workflow, how its data should be modeled, and how someone can verify the result when something goes wrong.
+I’m a Python developer interested in the decisions that connect backend and data engineering. I like working out how a workflow should behave, what belongs in the database, and how someone can investigate a result when it looks wrong.
 
-I started with database-backed web applications and REST APIs. Building a task management system taught me to think about permissions in the context of a workflow. A user’s role matters, and so does the current state of the task. Developing the Persian document platform brought a different set of questions. How do you normalize inconsistent information across documents? How do you keep enough evidence to check an extracted value? What should the system show when only part of a batch succeeds?
+I started with database-backed web applications and REST APIs. Building a task management system made me think carefully about how permissions change as work moves through a process. Developing the Persian document platform brought me closer to data engineering. I had to decide what to preserve from each document, which values to normalize, and how to expose the results so people could compare them across files.
 
-I’ve spent approximately eight months working collaboratively on projects. That experience helped me explain technical decisions, coordinate implementation with others, and incorporate feedback into the code. I care about making a project understandable to the next person who has to test, debug, or extend it.
+Those projects taught me to pay attention to cases that are easy to overlook in a demo. A worker may attempt an action at the wrong stage. A batch may finish with some documents still unprocessed. Two records may use different spellings for the same organization. I enjoy turning those cases into explicit rules, useful error information, and tests.
 
-I’m open to **internships and junior engineering roles** in Python backend development and data engineering. I’m particularly interested in teams that build database-backed services, document or data processing workflows, and APIs that make the resulting data useful.
+I’ve spent approximately eight months working collaboratively on projects. That experience helped me coordinate implementation, explain technical decisions, and incorporate feedback into the code.
+
+I’m open to **internships and junior engineering roles** in Python backend development and data engineering. I’m particularly interested in teams that build and operate APIs, relational databases, and data processing workflows.
 
 ## Contents
 
@@ -25,148 +27,120 @@ I’m open to **internships and junior engineering roles** in Python backend dev
 
 | Project | Engineering focus | Access |
 | --- | --- | --- |
-| [Persian Document Processing & Analysis Platform](#persian-document-processing--analysis-platform) | Multi-user backend, document ingestion, relational modeling, and analytical APIs | Private repository |
-| [Task Management API](#task-management-api) | Role-based access, workflow validation, automated tests, and deployment | [Repository](https://github.com/AMIRMAHDIJABARPOUR/Taskmanager) · [Swagger UI](https://taskmanager-bdnp.onrender.com/api/docs/swagger/) |
-| [SEO Analyzer](#seo-analyzer) | FastAPI, HTML parsing, rule-based evaluation, and reporting | Project overview below |
+| [Persian Document Processing & Analysis Platform](#persian-document-processing--analysis-platform) | Multi-user backend, batch processing, data modeling, and analytical APIs | Private repository |
+| [Task Management API](#task-management-api) | Workflow modeling, permissions, automated testing, and deployment | [Repository](https://github.com/AMIRMAHDIJABARPOUR/Taskmanager) · [Swagger UI](https://taskmanager-bdnp.onrender.com/api/docs/swagger/) |
+| [SEO Analyzer](#seo-analyzer) | FastAPI, web content extraction, rule-based evaluation, and reporting | Project details below |
 | [Django Weblog](#django-weblog) | Server-rendered publishing, content management, and search | [Repository](https://github.com/AMIRMAHDIJABARPOUR/Django_Weblog) |
 
-### Persian Document Processing & Analysis Platform
+### [Persian Document Processing & Analysis Platform](#document-processing-workflow)
 
-A multi-user Django platform for analyzing Persian documents. Users create projects, upload documents, start processing through the API, and inspect the resulting entities, relationships, and financial records.
+A multi-user Django platform for analyzing Persian documents. Users organize files into projects, submit them for batch processing, review processing outcomes, and explore the resulting entities, relationships, and financial records through project-scoped REST APIs.
 
-The project grew from a Python document-processing pipeline into a web backend with user accounts, project ownership, processing history, structured data storage, and dedicated APIs for analysis.
+I developed the processing pipeline and integrated it with a Django backend for accounts, project ownership, document uploads, processing history, structured storage, and analysis.
 
 **Stack** · Python, Django, Django REST Framework, PostgreSQL, Django ORM, JWT, JSON
 
-#### Inputs and Results
+#### Document Processing Workflow
 
-| Input or output | What the platform handles |
-| --- | --- |
-| **Documents** | Persian PDF, DOCX, TXT, and Excel files |
-| **Upload options** | Individual files, batches, folders, and ZIP/RAR archives |
-| **Extracted information** | People, organizations, dates, financial amounts, and relationships |
-| **Structured results** | Validated and normalized records in PostgreSQL |
-| **Source evidence** | Raw extraction values and supporting evidence preserved in JSON |
-| **Run records** | Processing history, document-level status, and reports |
+1. **Upload documents to a project.** The backend accepts individual files, multiple files, folders, and ZIP/RAR archives. Supported document formats include PDF, DOCX, TXT, and Excel.
+2. **Read and extract information.** The Python pipeline uses rule-based extraction to identify people, organizations, dates, financial amounts, and relationships.
+3. **Preserve source evidence.** Raw extraction values and supporting evidence are kept in JSON so a result can be checked against its source.
+4. **Prepare structured records.** The pipeline normalizes values, checks for duplicates, resolves entity identities, and validates the data.
+5. **Store and serve results.** PostgreSQL stores the validated results alongside projects, documents, and processing runs. The API exposes results for search and analysis.
+6. **Review processing outcomes.** Run history, per-document statuses, and reports show what was processed and which files need attention.
 
-#### Backend Architecture
+#### Architecture at a Glance
 
 ```mermaid
 flowchart TD
-    USER["Authenticated user"] --> API["Django REST Framework API"]
-
-    API --> ACC["Accounts and JWT authentication"]
-    API --> PROJ["User-owned projects"]
-    PROJ --> DOCS["Documents and project uploads"]
-    PROJ --> RUN["Processing execution and run tracking"]
-
-    DOCS --> READ["Read and parse documents"]
-    RUN --> READ
-    RUN --> STATUS["Run history and document status"]
-
-    READ --> EXTRACT["Rule-based entity and relationship extraction"]
-    EXTRACT --> RAW["Raw JSON and source evidence"]
-    EXTRACT --> CLEAN["Normalize values and resolve identities"]
-    CLEAN --> VALIDATE["Validate results and check for duplicates"]
-    VALIDATE --> DB["PostgreSQL"]
-    STATUS --> DB
-    PROJ --> DB
-
-    RUN --> REPORTS["Processing reports"]
-    DB --> RESULTS["Project-scoped result APIs"]
-    RAW --> REVIEW["Evidence and report access"]
-    REPORTS --> REVIEW
-
-    RESULTS --> SEARCH["Search, filters, and pagination"]
-    RESULTS --> REL["Relationship queries"]
-    RESULTS --> FIN["Financial summaries and project statistics"]
+    A["Project documents"] --> B["Django REST Framework API"]
+    B --> C["Python pipeline: parse and extract"]
+    C --> D["Raw JSON and source evidence"]
+    C --> E["Normalize and validate"]
+    E --> F["Structured data in PostgreSQL"]
+    F --> G["Search and analytics APIs"]
 ```
 
-#### Responsibilities Across the Django Apps
+#### Backend Responsibilities
 
-- **Accounts** handles user registration and JWT authentication.
-- **Projects** manages user-owned projects and the API operations associated with them.
-- **Processing** coordinates document ingestion and execution, records per-document outcomes, and maintains run history.
-- **Results** provides access to stored entities, relationships, evidence, and analytical queries.
-- **The Python processing package** contains the document-reading, extraction, normalization, and validation logic used by the backend.
+| Component | Responsibility |
+| --- | --- |
+| **Accounts** | User registration and JWT authentication |
+| **Projects** | User-owned projects and project-level operations |
+| **Processing** | Upload handling, batch execution, document status, and run history |
+| **Results** | Access to extracted records, analytical queries, and project statistics |
+| **Python processing package** | Document reading, extraction, normalization, and validation |
 
-This structure keeps project ownership and API behavior in Django while giving document-processing logic its own place to evolve. The API can manage who can start a run and what results they can access without putting parsing or extraction rules inside endpoint code.
+Django handles the lifecycle of a project and its processing runs. The pipeline handles document content. Keeping those responsibilities separate makes it easier to change a parsing or extraction rule without changing how clients use the API.
 
 #### Data Modeling and Traceability
 
-The backend uses one PostgreSQL database for application records and normalized results. Projects, documents, and processing runs provide the context for the entities and relationships users query.
+- **PostgreSQL connects application records and results.** Projects, documents, and processing runs provide the context for querying normalized entities, relationships, and financial records.
+- **Raw JSON preserves the extraction context.** A reviewer can inspect original values and the supporting evidence behind a structured result.
+- **Run history records the outcome of each batch.** Overall status, per-document results, and reports help explain what succeeded and what needs investigation.
 
-Raw extractions are preserved separately in JSON. The structured result can therefore be normalized for comparison and search while the originally extracted value remains available for review. For example, an organization name can be standardized across documents while the evidence still shows the source wording.
+For example, normalizing an organization name helps users find related records across documents. Preserving the original extracted value gives them a way to verify how the organization appeared in the source.
 
-I also worked on duplicate detection and identity resolution. These address two different problems: repeated source documents and multiple references that may refer to the same person or organization. Both affect how reliably users can compare results across a project.
+#### Analytical Capabilities
 
-#### How People Can Explore the Results
-
-The platform includes project-scoped endpoints for search, filters, pagination, and analytical summaries. The query logic runs in the backend, so a client can request an answer without constructing SQL.
-
-Examples include:
+The backend implements project-scoped queries that clients can use through API endpoints. Examples include:
 
 - Find organizations associated with a person.
 - List people associated with an organization.
-- Find people shared by two organizations.
-- Identify organizations connected through a shared person.
+- Identify people shared by two organizations.
+- Find organizations connected through a shared person.
 - Filter extracted financial records and request summary statistics.
-- Review project statistics, processing history, and individual document outcomes.
+- Browse results with search, filtering, and pagination.
+- Review project statistics and processing history.
 
 **Repository** · Private. A project walkthrough is available on request.
 
----
+### [Task Management API](https://github.com/AMIRMAHDIJABARPOUR/Taskmanager)
 
-### Task Management API
-
-A deployed REST API for managing task creation, assignment, worker submissions, and administrative review. The project translates a multi-stage workflow into API operations with explicit role permissions and state-transition rules.
+A deployed REST API for assigning tasks, submitting work, and managing administrative reviews. It models what each participant can do as a task moves from creation to completion.
 
 **Stack** · Python, Django, Django REST Framework, PostgreSQL, Docker, pytest, Swagger/OpenAPI
 
-#### Workflow and Permissions
+#### Workflow and Access Control
 
 1. An administrator creates a task.
 2. The task is assigned to a worker.
-3. The worker submits their work, including an image when needed.
+3. The worker submits the work and can attach an image.
 4. An administrator reviews the submission.
-5. The administrator can reject it and record feedback.
+5. A rejected submission receives feedback.
 6. An accepted task can be marked complete.
 
-I implemented JWT authentication and custom authorization rules for **Admin, Worker, and Reader** roles. The API checks whether the role permits the action and whether the task is in a state that allows it.
+I implemented JWT authentication and custom permissions for **Admin, Worker, and Reader** roles. An action is allowed when both the user’s role and the task’s current state permit it.
 
-Task lists support filtering, search, ordering, and pagination. I used these capabilities to make it easier for clients to retrieve the subset of tasks relevant to their workflow.
+The API also supports filtering, search, ordering, and pagination so clients can retrieve the tasks relevant to their workflow.
 
 #### Testing and Deployment
 
 - Wrote **36 passing automated tests** covering authentication, permissions, serializers, and workflow behavior.
-- Covered both permitted actions and cases where the API should reject an action.
+- Covered permitted actions and cases where the API should reject an action.
 - Containerized the application with Docker.
 - Deployed the API on **Render** with **Neon PostgreSQL**.
 - Published Swagger/OpenAPI documentation so reviewers can inspect the endpoints and request formats.
 
-[GitHub repository](https://github.com/AMIRMAHDIJABARPOUR/Taskmanager) · [Live API documentation](https://taskmanager-bdnp.onrender.com/api/docs/swagger/)
+[View repository](https://github.com/AMIRMAHDIJABARPOUR/Taskmanager) · [Explore the API in Swagger UI](https://taskmanager-bdnp.onrender.com/api/docs/swagger/)
 
----
+### [SEO Analyzer](#analysis-workflow)
 
-### SEO Analyzer
-
-A FastAPI application that analyzes web pages and produces structured reports about SEO findings and potential improvements.
+A FastAPI application that retrieves a web page, extracts information from its HTML, and evaluates it against predefined SEO rules. It returns a structured report with findings and recommendations.
 
 **Stack** · Python, FastAPI, Pydantic, HTML parsing
 
 #### Analysis Workflow
 
-1. Validate the submitted URL.
+1. Accept and validate a page URL.
 2. Retrieve the page content.
-3. Parse the HTML and extract the information needed for analysis.
-4. Apply predefined SEO rules to the extracted values.
-5. Generate a report with findings and recommendations.
+3. Parse the HTML and extract the information required by the checks.
+4. Evaluate the extracted data against predefined SEO rules.
+5. Assemble the findings into a report that identifies issues and suggests improvements.
 
-This project gave me practice designing an API around a repeatable analysis task. It also helped me separate the concerns involved in a single request: validating the input, fetching an external resource, interpreting its contents, and returning results in a structured format.
+This project gave me practice designing a repeatable workflow around an external input. It combines request validation, content retrieval, parsing, and evaluation while giving the API client a consistent report format.
 
----
-
-### Django Weblog
+### [Django Weblog](https://github.com/AMIRMAHDIJABARPOUR/Django_Weblog)
 
 A server-rendered Django application for publishing and discovering content. It covers the workflow from organizing posts and moderating comments to making published material searchable.
 
@@ -176,7 +150,7 @@ A server-rendered Django application for publishing and discovering content. It 
 
 - User authentication and content management.
 - Blog posts organized by categories and tags.
-- Moderated comments.
+- Comment moderation.
 - Search and pagination for published content.
 - RSS feed and sitemap.
 
@@ -187,9 +161,9 @@ A server-rendered Django application for publishing and discovering content. It 
 - Handles static assets and uploaded media.
 - Separates development and production settings.
 
-The weblog gave me hands-on experience building a complete Django application across models, views, templates, and configuration. It remains a useful example of how I work with Django beyond API development.
+The weblog gave me hands-on experience building a Django application across models, views, templates, and configuration, from content management through the pages readers use.
 
-[GitHub repository](https://github.com/AMIRMAHDIJABARPOUR/Django_Weblog)
+[View repository](https://github.com/AMIRMAHDIJABARPOUR/Django_Weblog)
 
 ## Technical Skills
 
@@ -203,69 +177,69 @@ The weblog gave me hands-on experience building a complete Django application ac
 
 ## Current Focus
 
-I’m developing the Persian document platform’s web interface around three user workflows:
+I’m working on the web interface for the Persian document platform. The aim is to connect three parts of the existing backend into a practical user workflow:
 
-- **Submit documents** and start processing within a project.
-- **Follow processing history** and understand which documents succeeded, failed, or need review.
-- **Explore analytical results** through search, filters, relationship queries, and financial summaries.
+- **Upload documents and start processing** within a project.
+- **Follow processing history** and understand which files were processed and which need attention.
+- **Explore analytical results** through filters, relationship queries, and financial summaries.
 
-The backend work behind these screens is just as important to me. I’m interested in making API responses predictable, keeping project boundaries explicit, and making it easy to investigate a result using the evidence that produced it.
+On the backend, I’m interested in making API responses easier to consume, keeping project boundaries explicit, and making it possible to connect a result to the evidence that produced it.
 
 ## Engineering Roadmap
 
-I want to grow into a data engineer with a strong backend foundation. My aim is to build data systems that people can run repeatedly, investigate when they fail, and use through a clear API or analytical interface.
+I want to grow into a data engineer with a strong backend foundation. My aim is to take a workflow from raw inputs through validation and storage to an API or report that someone can use. The next steps build on the problems I’ve already worked on, including inconsistent inputs, repeatable processing, and traceability.
 
-### Near Term · Strengthen PostgreSQL and Backend Engineering
+### 1. Deepen My PostgreSQL and Backend Skills
 
-I plan to use the document platform to study the behavior of a system I already know in detail.
+I plan to use the document platform to study performance and reliability in a system I already understand.
 
-- Examine execution plans for search, joins, and relationship queries.
-- Compare indexing approaches against actual filters and query patterns.
-- Expand integration tests for project boundaries, failed uploads, and partial batches.
-- Document one end-to-end example that follows a document from upload through extraction, persistence, and analysis.
+- Read execution plans for search, joins, and relationship queries.
+- Compare indexes against the filters and joins the API actually uses.
+- Expand integration tests around uploads, project isolation, and partial processing.
+- Document one example from document upload through extraction, storage, and an analytical query.
 
-**What I want to produce** · A walkthrough with the schema, API examples, test scenarios, and measured query behavior.
+**Target** · An end-to-end walkthrough with API requests, schema explanations, and measured query behavior.
 
-### Next · Build a Reproducible Batch Pipeline with Spark
+### 2. Compare Local and Distributed Batch Processing with Spark
 
-I want to understand where distributed processing helps and what it costs to operate. My plan is to start with a local Python pipeline and build a comparable Spark implementation using the same inputs and transformations.
+I want to understand when distributed processing is worth its operational cost. I plan to compare local Python and Spark implementations using the same inputs and transformations.
 
-- Establish a baseline with input validation and repeatable output.
+- Establish a repeatable local baseline.
 - Explore partitioning, joins, and Parquet as the dataset grows.
-- Measure runtime and resource use across multiple input sizes.
-- Document where the simpler local implementation remains a practical choice.
+- Measure runtime and resource use at different data volumes.
+- Record where distributed execution helps and where a local process remains a good fit.
 
-**What I want to produce** · A benchmark that another engineer can reproduce and use to explain the trade-offs.
+**Target** · A reproducible benchmark with documented inputs, processing steps, and results.
 
-### Next · Practice Scheduling and Recovery with Airflow
+### 3. Learn Scheduling and Recovery with Airflow
 
-After building pipelines that users trigger directly, I want to work with jobs that run on a schedule and have to recover predictably after a failure.
+My current platform handles user-initiated runs. I also want experience with recurring jobs that need to recover predictably after a failure.
 
 - Build a DAG for ingestion, validation, transformation, and publishing.
 - Make individual tasks safe to retry.
 - Backfill a missed period and verify that the results are consistent.
 - Trace a published dataset to the run and input that produced it.
 
-**What I want to produce** · A scheduled pipeline with a documented failure, retry, and backfill example.
+**Target** · A scheduled pipeline with a documented failure, retry, and backfill example.
 
-### Longer Term · Explore Event Processing with Kafka
+### 4. Explore Event Processing with Kafka
 
-I plan to build a small Kafka project to learn how producers and consumers behave when events arrive continuously or have to be replayed.
+I plan to build a small Kafka project to study what happens when events arrive continuously, arrive more than once, or need to be replayed.
 
-- Work with partitions, consumer groups, and offsets.
-- Make a consumer handle duplicate deliveries consistently.
+- Work with producers, partitions, consumer groups, and offsets.
+- Make the consumer handle duplicate deliveries consistently.
 - Stop and restart the consumer and inspect what happens to pending events.
-- Compare event processing with scheduled batch jobs for the same use case.
+- Compare the resulting workflow with a scheduled batch approach.
 
-**What I want to produce** · A small event pipeline with a restart and replay walkthrough.
+**Target** · An event processing demo with a restart and replay walkthrough.
 
-### Longer Term · Operate a Cloud Data Service
+### 5. Operate a Cloud Data Service
 
-I want hands-on experience with the work that happens after a service is deployed: managing configuration, monitoring data flows, controlling access, and recovering from failures.
+I want hands-on experience with what happens after a service is deployed, including configuration, access control, monitoring, and recovery.
 
-I’m also interested in applying AI to a narrow, useful problem such as semantic search over document content. I’d evaluate retrieval against example queries and keep results linked to source documents so people can inspect the evidence.
+I’m also interested in applied AI features such as semantic search over document content. For that kind of feature, I’d evaluate retrieval against example queries and keep results linked to source documents so people can inspect the evidence.
 
-**What I want to produce** · A deployed data service with a documented data flow, monitoring, and an evidence-backed search feature.
+**Target** · A deployed data service with documented data flow, monitoring, and an evidence-backed search feature.
 
 ## Find Me on GitHub
 
